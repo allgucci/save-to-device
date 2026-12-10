@@ -28,15 +28,28 @@ export interface LoadOptions {
 }
 
 const UNSAFE_NAME_CHARS = /[\u0000-\u001f\u007f<>:"/\\|?*]+/g;
+/** Longest name or header value examined, so every pattern below runs on a small, bounded input. */
+const MAX_INPUT = 1024;
+
+const isTrimmable = (c: string) => c === '.' || c.trim() === '';
+/** Removes leading and trailing dots and whitespace without a backtracking regular expression. */
+function trimDotsAndSpace(s: string): string {
+  let start = 0;
+  let end = s.length;
+  while (start < end && isTrimmable(s[start]!)) start++;
+  while (end > start && isTrimmable(s[end - 1]!)) end--;
+  return s.slice(start, end);
+}
 
 /** Makes a file name safe for every OS: no path separators or control characters, at most 200 characters. */
 export function sanitizeFileName(name: string, fallbackExt = 'bin'): string {
-  const cleaned = name.replace(UNSAFE_NAME_CHARS, '_').replace(/^[\s.]+|[\s.]+$/g, '').slice(0, 200);
+  const cleaned = trimDotsAndSpace(trimDotsAndSpace(name.slice(0, MAX_INPUT).replace(UNSAFE_NAME_CHARS, '_')).slice(0, 200));
   return cleaned || `download.${fallbackExt}`;
 }
 
-function nameFromContentDisposition(header: string | null): string | undefined {
-  if (!header) return undefined;
+function nameFromContentDisposition(raw: string | null): string | undefined {
+  if (!raw) return undefined;
+  const header = raw.slice(0, MAX_INPUT);
   const star = /filename\*\s*=\s*(?:UTF-8|utf-8)''([^;]+)/.exec(header);
   if (star) {
     try {

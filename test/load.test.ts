@@ -75,4 +75,13 @@ describe('sanitizeFileName', () => {
     expect(sanitizeFileName('...', 'mp4')).toBe('download.mp4');
     expect(sanitizeFileName('x'.repeat(300)).length).toBe(200);
   });
+
+  it('stays fast on adversarial input (no backtracking) and ignores anything past 1 KB', () => {
+    const started = performance.now();
+    // Whitespace that survives the unsafe-character step (tabs become "_" there).
+    expect(sanitizeFileName(' '.repeat(200_000) + 'a' + ' '.repeat(200_000))).toBe('download.bin');
+    expect(sanitizeFileName('a' + ' '.repeat(200_000) + 'b')).toBe('a');
+    expect(sanitizeFileName(' .'.repeat(100_000))).toBe('download.bin');
+    expect(performance.now() - started).toBeLessThan(200);
+  });
 });

@@ -1,5 +1,5 @@
 // Serves the assembled demo site (`npm run site` builds it into site/), exactly as GitHub Pages does, plus two
-// test-only options used by the simulated browser tests: ?slow=1 streams at ~1.6 MB/s, ?wait=<ms> delays the reply.
+// test-only options used by the simulated browser tests: ?slow=1 streams at ~1.6 MB/s, ?wait delays the reply by 6 s.
 //
 //   npm run demo                                http://localhost:5178 (secure context on this computer only)
 //   HOST=0.0.0.0 TLS_CERT=c.pem TLS_KEY=k.pem npm run demo
@@ -43,7 +43,8 @@ export function startDemoServer({ port = 0, host = '127.0.0.1', cert, key } = {}
       res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
       return;
     }
-    const wait = Math.min(Number(url.searchParams.get('wait')) || 0, 30_000);
+    // Test-only: ?wait holds the reply for a fixed 6 s (longer than browsers keep a tap active).
+    const wait = url.searchParams.has('wait') ? 6000 : 0;
     if (wait) await new Promise((r) => setTimeout(r, wait));
     res.writeHead(200, {
       'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream',
