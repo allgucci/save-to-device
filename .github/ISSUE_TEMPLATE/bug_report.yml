@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not save or behaves unexpectedly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS
+      placeholder: e.g. iPhone 15, iOS 26.1 / Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: e.g. Safari, installed web app, Chrome 142, Samsung Internet 29, Instagram in-app browser
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Demo test report (optional)
+      description: Open the demo, reproduce, tap "Copy test report" and paste it here. It contains your user agent and the detected capabilities, nothing else.
+      render: text
+  - type: textarea
+    id: code
+    attributes:
+      label: Minimal code
+      render: ts

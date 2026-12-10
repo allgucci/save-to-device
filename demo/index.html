@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <title>save-to-device demo</title>
+    <style>
+      :root { color-scheme: light dark; --fg: #1d1d1f; --bg: #f5f5f7; --card: #fff; --muted: #6e6e73; --accent: #0a66d8; --line: #d2d2d7; }
+      @media (prefers-color-scheme: dark) { :root { --fg: #f5f5f7; --bg: #111; --card: #1c1c1e; --muted: #a1a1a6; --accent: #4c9bff; --line: #38383a; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+      main { max-width: 640px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 48px; }
+      h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+      p.lead { margin: 0 0 16px; color: var(--muted); }
+      section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+      h2 { font-size: 1rem; margin: 0 0 10px; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+      td { padding: 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+      td:last-child { text-align: right; font-family: ui-monospace, monospace; }
+      label { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+      select { font: inherit; padding: 6px; border-radius: 8px; flex: 1; min-width: 0; max-width: 100%; }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      button { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); min-height: 44px; }
+      button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+      button:disabled { opacity: 0.5; }
+      progress { width: 100%; height: 10px; margin-top: 12px; }
+      video, img { display: block; max-width: 100%; max-height: 360px; margin: 12px auto 0; border-radius: 10px; background: #000; }
+      #message { min-height: 1.4em; margin-top: 12px; font-weight: 600; }
+      #log { font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; color: var(--muted); max-height: 220px; overflow: auto; margin: 0; }
+      .note { font-size: 0.85rem; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>save-to-device</h1>
+      <p class="lead">Save media from a web page or PWA to the phone: share sheet on iPhone and Android, download elsewhere.</p>
+
+      <section>
+        <h2>This browser</h2>
+        <table id="caps"></table>
+        <p class="note" id="secure-note" hidden>This page is not a secure context (HTTPS or localhost), so the share sheet is unavailable. Serve it over HTTPS to test on a phone.</p>
+      </section>
+
+      <section>
+        <h2>Save a sample</h2>
+        <label>Media
+          <select id="media">
+            <option value="video">Video - MP4 (H.264/AAC, 4 s, 0.36 MB)</option>
+            <option value="image">Image - JPEG (720×1280, 46 KB)</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="auto" checked /> Load automatically (one-tap saving)</label>
+        <label><input type="checkbox" id="slow" /> Simulate a slow network (6 s delay)</label>
+        <label><input type="checkbox" id="picker" /> Allow the “Save as” dialog where available</label>
+        <label><input type="checkbox" id="desktop-share" /> Use the share sheet on desktop too</label>
+        <div class="row">
+          <button id="prepare">Load</button>
+          <button id="save" class="primary">Save to device</button>
+          <button id="release">Release</button>
+        </div>
+        <p class="note" id="state"></p>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <div id="message" role="status" aria-live="polite"></div>
+        <div id="preview"></div>
+      </section>
+
+      <section>
+        <h2>Log</h2>
+        <pre id="log"></pre>
+        <div class="row"><button id="report">Copy test report</button></div>
+        <textarea id="report-text" rows="8" hidden readonly style="width:100%;margin-top:10px;font:12px ui-monospace,monospace"></textarea>
+      </section>
+      <p class="note">Demo media is an FFmpeg test pattern. This page sends nothing anywhere; the test report is only copied to your clipboard. The browser only reports that the share sheet closed or a download started, never where the file ended up.</p>
+    </main>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>

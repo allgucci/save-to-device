@@ -1,0 +1,68 @@
+{
+  "name": "save-to-device",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Save media from web apps and PWAs to the phone: native share sheet (iOS Photos, Android), capability detection and honest fallbacks.",
+  "keywords": [
+    "pwa",
+    "web-share-api",
+    "navigator-share",
+    "save-video",
+    "ios",
+    "android",
+    "photos",
+    "download",
+    "share-sheet",
+    "mobile"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:browser": "npm run site && node browser-test/run.mjs",
+    "demo": "npm run site && node demo/serve.mjs",
+    "pack:check": "npm run build && npm pack --dry-run && node scripts/check-package.mjs",
+    "site": "npm run build && node scripts/build-site.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.1.0",
+    "playwright": "1.64.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
